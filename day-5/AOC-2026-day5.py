@@ -5,7 +5,7 @@ import time
 
 with open('input.txt') as f:
     buttons = f.read().split()
-
+    buttons.append('[none]')
 # print(buttons)
 
 def generate_combos(buttons):
@@ -22,53 +22,89 @@ def apnd(calc, x):
     return(int(calc))
 
 def swap(calc, x, y):
+    # print('calc = ', calc)
     string = list(str(calc))
     for c in range(len(string)):
         if string[c] == str(x):
             string[c] = str(y)
-    calc = int("".join(string))
-    return calc
+    calc = "".join(string)
+    return int(calc)
 
 def mult(calc, multiplier):
-    calc = calc * multiplier
+    # print('calc = ', calc, 'mult = ', multiplier)
+    calc = int(calc) * int(multiplier)
     return calc
 
 def divd(calc, divisor):
-    calc = calc//divisor
+    calc = int(calc)//int(divisor)
     return calc
 
 def bksp(calc):
+    if len(str(calc)) == 1:
+        return 0
     calc = str(calc)[:-1]
     return int(calc)
 
 def octal(calc):
     calc = oct(calc)
-    return int(calc[2:])
+    calc = int(calc[2:])
+    return calc
 
 def calculate(combos):
-    calc = 0
+    total = 0
+    possible_values = []
     for combo in combos:
-        print(combo)
-        # time.sleep(2)
+        calc = 0
+        print('starting calc = ', calc)
+        print('combo = ', combo)
+        
         for inst in combo:
-            print(inst)
-            # time.sleep(2)
+            print('inst = ', inst)
+
             if '>' in inst:
-                calc = swap(calc, inst[1], inst[3])
-                # print('swap')
+                new_calc = swap(calc, inst[1], inst[4])
+                if len(str(new_calc)) <= 4:
+                    calc = new_calc
+
             elif '*' in inst:
-                calc = mult(calc, inst[1])
+                new_calc = mult(calc, inst[2])
+                if len(str(new_calc)) <= 4:
+                    calc = new_calc
+
             elif '/' in inst:
-                cacl = divd(calc, inst[1])
+                new_calc = divd(calc, inst[2])
+                if len(str(new_calc)) <= 4:
+                    calc = new_calc
+
             elif inst == '[bksp]':
-                calc = bksp(calc)
+                new_calc = bksp(calc)
+                if len(str(new_calc)) <= 4:
+                    calc = new_calc
+
             elif inst == '[oct]':
-                cacl = octal(calc)
+                new_calc = octal(calc)
+                if len(str(new_calc)) <= 4:
+                    calc = new_calc
+
+            elif inst == '[none]':
+                pass
+
             else:
-                calc = apnd(calc, inst[1])
-            print(calc)
-    print(calc)
-    return calc
+                # print('apnd selected')
+                new_calc = apnd(calc, inst[1])
+                if len(str(new_calc)) <= 4:
+                    calc = new_calc
+            
+
+            print('running calc = ', calc)
+
+        print('end calc = ', calc)
+
+        if calc not in possible_values:
+            total += calc
+            possible_values.append(calc)
+        print(total)
+    return total
 
 
 def part1(buttons):
@@ -76,4 +112,6 @@ def part1(buttons):
     total = calculate(combos)
     return total
 
-print(part1(buttons))
+# print(part1(buttons))
+
+
